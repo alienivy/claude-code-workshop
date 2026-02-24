@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your First Hour with Claude Code — Hands-On Workshop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* ── Reset & Base ──────────────────────────── */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-bg: #FAFAFA;
+            --color-surface: #FFFFFF;
+            --color-text-primary: #020202;
+            --color-text-secondary: #302C22;
+            --color-text-muted: #7C7C7C;
+            --color-border: #ECEAE4;
+            --color-accent: #46C4C3;
+            --color-accent-dark: #0F3D4C;
+            --color-code-bg: #1a1d27;
+            --color-code-text: #e4e4e8;
+            --color-success: #52B788;
+            --color-warm: #F4A261;
+            --max-width: 740px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text-primary);
+            font-size: 16px;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ── Progress Bar ─────────────────────────── */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--color-border);
+            z-index: 1000;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--color-accent);
+            transition: width 0.4s ease;
+            border-radius: 0 2px 2px 0;
+        }
+
+        /* ── Layout ────────────────────────────────── */
+        .article {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 24px 120px;
+        }
+
+        section {
+            margin-bottom: 72px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ── Typography ────────────────────────────── */
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.5px;
+            color: var(--color-text-primary);
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 800;
+            line-height: 1.3;
+            letter-spacing: -0.3px;
+            color: var(--color-text-primary);
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: var(--color-text-primary);
+            margin-bottom: 12px;
+        }
+
+        p {
+            font-size: 16px;
+            line-height: 1.65;
+            color: var(--color-text-secondary);
+            margin-bottom: 16px;
+        }
+
+        p:last-child {
+            margin-bottom: 0;
+        }
+
+        strong {
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        em {
+            font-style: italic;
+        }
+
+        /* ── Hero Section ──────────────────────────── */
+        .hero {
+            padding: 96px 0 64px;
+            border-bottom: 1px solid var(--color-border);
+            margin-bottom: 72px;
+            opacity: 1;
+            transform: none;
+        }
+
+        .hero-eyebrow {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-accent);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 {
+            font-size: 42px;
+            margin-bottom: 16px;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: var(--color-text-muted);
+            line-height: 1.5;
+            margin-bottom: 32px;
+            max-width: 600px;
+        }
+
+        .hero-meta {
+            font-size: 14px;
+            color: var(--color-text-muted);
+        }
+
+        .hero-meta span {
+            margin-right: 24px;
+        }
+
+        /* ── Section Number + Time Badge ──────────── */
+        .section-num {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .time-badge {
+            display: inline-flex;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--color-accent-dark);
+            background: rgba(70, 196, 195, 0.12);
+            padding: 2px 10px;
+            border-radius: 20px;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        /* ── Cards & Callouts ──────────────────────── */
+        .card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 28px;
+            margin: 24px 0;
+        }
+
+        .callout {
+            background: var(--color-surface);
+            border-left: 3px solid var(--color-accent);
+            border-radius: 0 12px 12px 0;
+            padding: 20px 24px;
+            margin: 24px 0;
+        }
+
+        .callout p {
+            font-size: 16px;
+            color: var(--color-text-secondary);
+            margin: 0;
+        }
+
+        .callout strong {
+            color: var(--color-text-primary);
+        }
+
+        /* ── Comparison Grid ───────────────────────── */
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 28px 0;
+        }
+
+        .comparison-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .comparison-card.highlight {
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 1px var(--color-accent);
+        }
+
+        .comparison-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--color-text-muted);
+            margin-bottom: 16px;
+        }
+
+        .comparison-card.highlight h3 {
+            color: var(--color-accent);
+        }
+
+        .comparison-list {
+            list-style: none;
+        }
+
+        .comparison-list li {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--color-text-secondary);
+            padding-left: 24px;
+            position: relative;
+            margin-bottom: 4px;
+        }
+
+        .comparison-list li::before {
+            content: '×';
+            position: absolute;
+            left: 0;
+            font-weight: 600;
+            color: var(--color-text-muted);
+        }
+
+        .comparison-card.highlight .comparison-list li::before {
+            content: '✓';
+            color: var(--color-accent);
+        }
+
+        /* ── Code Blocks with Copy ─────────────────── */
+        .code-block {
+            background: var(--color-code-bg);
+            border-radius: 12px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .code-filename {
+            font-size: 13px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.5);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .code-content {
+            padding: 20px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .code-content pre {
+            font-family: 'SF Mono', 'Fira Code', 'Fira Mono', Menlo, Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            color: var(--color-code-text);
+            white-space: pre;
+            tab-size: 4;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .copy-btn.copied {
+            background: rgba(70, 196, 195, 0.3);
+            color: var(--color-accent);
+        }
+
+        /* ── Inline Code ───────────────────────────── */
+        code {
+            font-family: 'SF Mono', 'Fira Code', 'Fira Mono', Menlo, Consolas, monospace;
+            font-size: 14px;
+            background: rgba(0, 0, 0, 0.06);
+            padding: 2px 7px;
+            border-radius: 5px;
+        }
+
+        /* ── Terminal Mock ─────────────────────────── */
+        .terminal {
+            background: #1a1d27;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 24px 0;
+        }
+
+        .terminal-bar {
+            background: #2d2d2d;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .terminal-dot.red { background: #ff5f57; }
+        .terminal-dot.yellow { background: #febc2e; }
+        .terminal-dot.green { background: #28c840; }
+
+        .terminal-title {
+            font-size: 12px;
+            color: rgba(255,255,255,0.4);
+            margin-left: 8px;
+            font-family: 'SF Mono', 'Fira Code', Menlo, monospace;
+        }
+
+        .terminal-body {
+            padding: 20px;
+        }
+
+        .terminal-line {
+            font-family: 'SF Mono', 'Fira Code', Menlo, monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            color: #e4e4e8;
+            margin-bottom: 4px;
+        }
+
+        .terminal-line .prompt {
+            color: var(--color-accent);
+        }
+
+        .terminal-line .dim {
+            color: #636d83;
+        }
+
+        .terminal-line .highlight {
+            color: #c3e88d;
+        }
+
+        .terminal-line .warn {
+            color: #f78c6c;
+        }
+
+        /* ── Checkbox Steps ────────────────────────── */
+        .check-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px 20px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .check-step:hover {
+            border-color: rgba(70, 196, 195, 0.4);
+        }
+
+        .check-step:has(input:checked) {
+            border-color: var(--color-accent);
+            background: rgba(70, 196, 195, 0.03);
+        }
+
+        .check-step input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--color-border);
+            border-radius: 6px;
+            flex-shrink: 0;
+            cursor: pointer;
+            position: relative;
+            margin-top: 1px;
+            transition: all 0.2s ease;
+        }
+
+        .check-step input[type="checkbox"]:checked {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+        }
+
+        .check-step input[type="checkbox"]:checked::after {
+            content: '\2713';
+            position: absolute;
+            color: white;
+            font-size: 14px;
+            font-weight: 700;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .check-step-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .check-step-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin-bottom: 4px;
+        }
+
+        .check-step-detail {
+            font-size: 14px;
+            color: var(--color-text-muted);
+            line-height: 1.5;
+        }
+
+        .check-step-detail code {
+            font-size: 12px;
+            background: rgba(0,0,0,0.06);
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        .step-tip {
+            font-size: 13px;
+            color: var(--color-warm);
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        /* ── Success Box ───────────────────────────── */
+        .success-box {
+            background: rgba(70, 196, 195, 0.08);
+            border: 1px solid rgba(70, 196, 195, 0.25);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 28px 0;
+            text-align: center;
+        }
+
+        .success-box .success-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .success-box p {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-accent-dark);
+            margin: 0;
+        }
+
+        /* ── Metaphor Cards ────────────────────────── */
+        .metaphor-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 28px 0;
+        }
+
+        .metaphor-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 24px 20px;
+            text-align: center;
+        }
+
+        .metaphor-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(70, 196, 195, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            font-size: 22px;
+            color: var(--color-accent-dark);
+            font-weight: 800;
+        }
+
+        .metaphor-card h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin-bottom: 4px;
+        }
+
+        .metaphor-analogy {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-accent);
+            margin-bottom: 10px;
+        }
+
+        .metaphor-card p {
+            font-size: 13px;
+            color: var(--color-text-muted);
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        /* ── Role Tabs ─────────────────────────────── */
+        .role-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .role-tab {
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--color-border);
+            background: var(--color-surface);
+            color: var(--color-text-muted);
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .role-tab:hover {
+            border-color: rgba(70, 196, 195, 0.4);
+        }
+
+        .role-tab.active {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+            color: white;
+        }
+
+        .role-content {
+            display: none;
+        }
+
+        .role-content.active {
+            display: block;
+        }
+
+        /* ── Fear Cards ────────────────────────────── */
+        .fear-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 12px;
+        }
+
+        .fear-question {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            margin-bottom: 8px;
+        }
+
+        .fear-answer {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* ── Trick Cards ───────────────────────────── */
+        .trick-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .trick-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .trick-cmd {
+            font-family: 'SF Mono', 'Fira Code', Menlo, monospace;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-accent-dark);
+            margin-bottom: 8px;
+        }
+
+        .trick-card p {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* ── Homework Cards ────────────────────────── */
+        .homework-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .homework-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 24px 20px;
+            text-align: center;
+        }
+
+        .hw-number {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--color-accent);
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+
+        .homework-card p {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        /* ── Take-Home Section ─────────────────────── */
+        .take-home-divider {
+            border: none;
+            border-top: 2px dashed var(--color-border);
+            margin: 80px 0 16px;
+        }
+
+        .take-home-label {
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 48px;
+        }
+
+        /* ── Cheat Sheet ───────────────────────────── */
+        .cheat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 24px 0;
+        }
+
+        .cheat-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+        }
+
+        .cheat-cmd {
+            font-family: 'SF Mono', 'Fira Code', Menlo, monospace;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--color-accent-dark);
+            background: rgba(70, 196, 195, 0.1);
+            padding: 3px 8px;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+
+        .cheat-desc {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+        }
+
+        /* ── Level-Up List ─────────────────────────── */
+        .level-list {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .level-list li {
+            position: relative;
+            padding-left: 28px;
+            margin-bottom: 14px;
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--color-text-secondary);
+        }
+
+        .level-list li::before {
+            content: '\2192';
+            position: absolute;
+            left: 0;
+            color: var(--color-accent);
+            font-weight: 600;
+        }
+
+        /* ── Closing ───────────────────────────────── */
+        .closing {
+            text-align: center;
+            padding: 48px 24px;
+            margin-top: 48px;
+        }
+
+        .closing p {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .closing .sub {
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--color-text-muted);
+            margin-top: 8px;
+        }
+
+        /* ── Main Exercise Highlight ───────────────── */
+        .main-exercise {
+            border: 2px solid var(--color-accent);
+            border-radius: 16px;
+            padding: 32px;
+            margin: 24px 0;
+            background: rgba(70, 196, 195, 0.02);
+        }
+
+        .main-exercise-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--color-accent);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        /* ── Responsive ────────────────────────────── */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 64px 0 48px;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .hero-subtitle {
+                font-size: 18px;
+            }
+
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .metaphor-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .trick-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .homework-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cheat-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h2 {
+                font-size: 22px;
+            }
+
+            section {
+                margin-bottom: 56px;
+            }
+
+            .section-num {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .role-tabs {
+                flex-wrap: wrap;
+            }
+        }
+
+        /* ── Security Gate ─────────────────────────── */
+        .gate-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--color-bg);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s ease;
+        }
+
+        .gate-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .gate-box {
+            text-align: center;
+            max-width: 420px;
+            padding: 24px;
+        }
+
+        .gate-box .gate-eyebrow {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-accent);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 16px;
+        }
+
+        .gate-box h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .gate-box p {
+            font-size: 15px;
+            color: var(--color-text-muted);
+            margin-bottom: 24px;
+        }
+
+        .gate-input {
+            width: 100%;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            padding: 14px 20px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            background: var(--color-surface);
+            color: var(--color-text-primary);
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .gate-input:focus {
+            border-color: var(--color-accent);
+        }
+
+        .gate-input.wrong {
+            border-color: #da3633;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        body.gated {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="gated">
+    <!-- ── Security Gate ────────────────────────── -->
+    <div class="gate-overlay" id="gateOverlay">
+        <div class="gate-box">
+            <div class="gate-eyebrow">Datavant Internal</div>
+            <h2>What is Datavant Slack's spiritual animal?</h2>
+            <p>If you know, you know.</p>
+            <input type="text" class="gate-input" id="gateInput" placeholder="Type your answer..." autocomplete="off" autofocus>
+        </div>
+    </div>
+
+    <!-- ── Progress Bar ─────────────────────────── -->
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <article class="article">
+
+        <!-- ════════════════════════════════════════════
+             HERO
+             ════════════════════════════════════════════ -->
+        <section class="hero">
+            <div class="hero-eyebrow">Hands-On Workshop</div>
+            <h1>Your First Hour with Claude Code</h1>
+            <p class="hero-subtitle">A follow-along guide for people who've never opened a terminal. You got this.</p>
+            <div class="hero-meta">
+                <span>Ivy Deng, PM &mdash; Retrieval Ops</span>
+                <span>~60 minutes</span>
+                <span>February 2026</span>
+            </div>
+        </section>
+
+
+        <!-- ════════════════════════════════════════════
+             SECTION 1: WELCOME & WHY CLAUDE CODE
+             ════════════════════════════════════════════ -->
+        <section>
+            <div class="section-num">01 &mdash; Welcome & Why Claude Code <span class="time-badge">~5 min</span></div>
+            <h2>This is not a lecture</h2>
+            <p>
+                You already use ChatGPT (or something like it) at work. You type a question, get a response, copy-paste it somewhere useful. That works! But there's a limit: <strong>ChatGPT can't see your files, can't remember your preferences, and makes you do all the copy-pasting.</strong>
+            </p>
+            <p>
+                Claude Code is different. It lives on your laptop, reads your actual files, and remembers context you give it. Think of it less like a chatbot and more like a really smart coworker sitting next to you.
+            </p>
+
+            <div class="comparison">
+                <div class="comparison-card">
+                    <h3>ChatGPT / Web AI</h3>
+                    <ul class="comparison-list">
+                        <li>Copy-paste loop (you are the middleman)</li>
+                        <li>No memory between sessions</li>
+                        <li>Can't see or touch your files</li>
+                        <li>Generic &mdash; doesn't know your role or projects</li>
+                    </ul>
+                </div>
+                <div class="comparison-card highlight">
+                    <h3>Claude Code</h3>
+                    <ul class="comparison-list">
+                        <li>Lives on your laptop, works with your files directly</li>
+                        <li>Remembers context via CLAUDE.md (you'll make one today!)</li>
+                        <li>Reads, writes, and edits files for you</li>
+                        <li>Customized to you &mdash; your role, your tone, your projects</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="callout">
+                <p><strong>The key idea today:</strong> If you can organize files in folders and write a text file, you can use Claude Code. That's the bar. You're already above it.</p>
+            </div>
+        </section>
+
+
+        <!-- ════════════════════════════════════════════
+             SECTION 2: SETUP TOGETHER
+             ════════════════════════════════════════════ -->
+        <section>
+            <div class="section-num">02 &mdash; Setup Together <span class="time-badge">~10 min</span></div>
+            <h2>Let's get Claude on your machine</h2>
+            <p>
+                We're going to do this together, step by step. Check each box as you finish. If you get stuck, raise your hand &mdash; that's what this session is for.
+            </p>
+
+            <label class="check-step">
+                <input type="checkbox" class="progress-check">
+                <div class="check-step-content">
+                    <div class="check-step-title">Step 1: Open Terminal</div>
+                    <div class="check-step-detail">Press <code>Cmd + Space</code> to open Spotlight, type <strong>Terminal</strong>, and hit Enter. A window with a dark or light background will appear. That's your terminal &mdash; it's just a place to type commands.</div>
+                </div>
+            </label>
+
+            <label class="check-step">
+                <input type="checkbox" class="progress-check">
+                <div class="check-step-content">
+                    <div class="check-step-title">Step 2: Install Claude Code</div>
+                    <div class="check-step-detail">Copy-paste this command into your terminal and hit Enter. It'll handle everything for you.</div>
+                    <div class="code-block" style="margin: 10px 0 0;">
+                        <div class="code-header">
+                            <span class="code-filename">install claude code</span>
+                            <button class="copy-btn" onclick="copyCommand(this, 'curl -fsSL https://claude.ai/install.sh | bash')">Copy</button>
+                        </div>
+                        <div class="code-content"><pre>curl -fsSL https://claude.ai/install.sh | bash</pre></div>
+                    </div>
+                    <div class="step-tip">If a popup says "Install Command Line Developer Tools?" &mdash; click Install, wait for it to finish, then run the command above again.</div>
+                </div>
+            </label>
+
+            <label class="check-step">
+                <input type="checkbox" class="progress-check">
+                <div class="check-step-content">
+                    <div class="check-step-title">Step 3: Restart your terminal</div>
+                    <div class="check-step-detail">Close your terminal window (<code>Cmd + Q</code>) and open it again the same way &mdash; <code>Cmd + Space</code>, type "Terminal", Enter. This makes sure the install takes effect.</div>
+                </div>
+            </label>
+
+            <label class="check-step">
+                <input type="checkbox" class="progress-check">
+                <div class="check-step-content">
+                    <div class="check-step-title">Step 4: Launch Claude</div>
+                    <div class="check-step-detail">Type <code>claude</code> and hit Enter.</div>
+                    <div class="code-block" style="margin: 10px 0 0;">
+                        <div class="code-header">
+                            <span class="code-filename">launch claude</span>
+                            <button class="copy-btn" onclick="copyCommand(this, 'claude')">Copy</button>
+                        </div>
+                        <div class="code-content"><pre>claude</pre></div>
+                    </div>
+                </div>
+            </label>
+
+            <label class="check-step">
+                <input type="checkbox" class="progress-check">
+                <div class="check-step-content">
+                    <div class="check-step-title">Step 5: Log in with your Datavant email</div>
+                    <div class="check-step-detail">A browser window will open asking you to sign in. <strong>Use your Datavant email.</strong> Once authenticated, the browser will say you can close the tab. Go back to your terminal.</div>
+                </div>
+            </label>
+
+            <label class="check-step">
+                <input type="checkbox" class="progress-check">
+                <div class="check-step-content">
+                    <div class="check-step-title">Step 6: You should see the Claude prompt</div>
+                    <div class="check-step-detail">Back in your terminal, you should now see a prompt waiting for your input &mdash; a text cursor with Claude's name. <strong>That's it. You're in.</strong></div>
+                </div>
+            </label>
+
+            <div class="callout" style="margin-top: 20px;">
+                <p><strong>Stuck?</strong> Raise your hand. The most common issue is needing to restart the terminal after install. If <code>claude</code> says "command not found," try closing and reopening Terminal one more time.</p>
+            </div>
+
+            <div class="success-box">
+                <div class="success-label">Success Moment</div>
+                <p>You have Claude Code running on your machine. Seriously &mdash; that's a big deal. Most people never get past this step on their own.</p>
+            </div>
+        </section>
+
+
+        <!-- ════════════════════════════════════════════
+             SECTION 3: FIRST CHAT + DON'T BE SCARED
+             ════════════════════════════════════════════ -->
+        <section>
+            <div class="section-num">03 &mdash; Your First Chat <span class="time-badge">~8 min</span></div>
+            <h2>Just say something</h2>
+            <p>
+                Claude is waiting for you to type. There's no wrong thing to say here. Just type a question or a request, like you would in ChatGPT, and hit Enter.
+            </p>
+            <p>
+                Need inspiration? Pick your role:
+            </p>
+
+            <div class="role-tabs">
+                <button class="role-tab active" onclick="switchRole('pm')">Product</button>
+                <button class="role-tab" onclick="switchRole('marketing')">Marketing</button>
+                <button class="role-tab" onclick="switchRole('design')">Design</button>
+                <button class="role-tab" onclick="switchRole('anyone')">Anyone</button>
+            </div>
+
+            <div class="role-content active" id="role-pm">
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-filename">try this prompt</span>
+                        <button class="copy-btn" onclick="copyCommand(this, 'What are the top 3 things a PM should think about when writing a PRD?')">Copy</button>
+                    </div>
+                    <div class="code-content"><pre>What are the top 3 things a PM should think about when writing a PRD?</pre></div>
+                </div>
+            </div>
+
+            <div class="role-content" id="role-marketing">
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-filename">try this prompt</span>
+                        <button class="copy-btn" onclick="copyCommand(this, 'Help me brainstorm 5 taglines for a healthcare data platform that helps hospitals share records securely.')">Copy</button>
+                    </div>
+                    <div class="code-content"><pre>Help me brainstorm 5 taglines for a healthcare data platform
+that helps hospitals share records securely.</pre></div>
+                </div>
+            </div>
+
+            <div class="role-content" id="role-design">
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-filename">try this prompt</span>
+                        <button class="copy-btn" onclick="copyCommand(this, 'What are the key principles of accessible design? Give me a practical checklist I can use on my next project.')">Copy</button>
+                    </div>
+                    <div class="code-content"><pre>What are the key principles of accessible design?
+Give me a practical checklist I can use on my next project.</pre></div>
+                </div>
+            </div>
+
+            <div class="role-content" id="role-anyone">
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="code-filename">try this prompt</span>
+                        <button class="copy-btn" onclick="copyCommand(this, `Help me write a professional but friendly message to decline a meeting I don't need to attend.`)">Copy</button>
+                    </div>
+                    <div class="code-content"><pre>Help me write a professional but friendly message to decline
+a meeting I don't need to attend.</pre></div>
+                </div>
+            </div>
+
+            <label class="check-step" style="margin-top: 20px;">
+                <input type="checkbox" class="progress-check">
+                <div class="check-step-content">
+                    <div class="check-step-title">I typed something and got a response</div>
+                </div>
+            </label>
+
+            <div class="success-box">
+                <div class="success-label">Success Moment</div>
+                <p>You just talked to Claude in your terminal. That's it. That's Claude Code.</p>
+            </div>
+
+            <h3 style="margin-top: 40px;">Things that might scare you (but shouldn't)</h3>
+            <p>The terminal can feel unfamiliar. Here are the most common "oh no" moments and why they're totally fine:</p>
+
+            <div class="fear-card">
+                <div class="fear-question">"I closed the terminal &mdash; is everything gone?"</div>
+                <p class="fear-answer">No! Your conversations are saved. Type <code>claude --resume</code> to pick up where you left off, or just start a new conversation and ask Claude about what you discussed before. It's not like losing a browser tab &mdash; your history is still there.</p>
+            </div>
+
+            <div class="fear-card">
+                <div class="fear-question">"It says 'compacting conversation' &mdash; did I break it?"</div>
+                <p class="fear-answer">Not at all. Context is like a window Claude looks through. When a conversation gets really long, Claude compresses older parts to keep working efficiently. Think of it like scrolling through a long text thread &mdash; the old messages are still there, just summarized. Totally normal.</p>
+            </div>
+
+            <div class="fear-card">
+                <div class="fear-question">"How do I manage context? Will it get confused?"</div>
+                <p class="fear-answer">Start a new conversation for a new topic (type <code>/clear</code>). Use CLAUDE.md (we'll make one soon!) for stuff Claude should always know. Don't try to cram everything into one marathon session &mdash; short, focused conversations work best.</p>
+            </div>
+
+            <div class="callout">
+                <p><strong>Rule of thumb:</strong> When in doubt, just ask Claude. Literally type your question. "Hey, how do I start over?" works. Trust it.</p>
+            </div>
+        </section>
+
+
+        <!-- ════════════════════════════════════════════
+             SECTION 4: KITCHEN METAPHORS
+             ════════════════════════════════════════════ -->
+        <section>
+            <div class="section-num">04 &mdash; The Kitchen Metaphors <span class="time-badge">~5 min</span></div>
+            <h2>Three concepts, one kitchen</h2>
+            <p>
+                You'll hear people throw around terms like "skills," "MCP," and "agents." Here's what they actually mean, in plain English:
+            </p>
+
+            <div class="metaphor-grid">
+                <div class="metaphor-card">
+                    <div class="metaphor-icon">S</div>
+                    <h4>Skills</h4>
+                    <div class="metaphor-analogy">= A specialized chef</div>
+                    <p>A skill is a set of instructions you give Claude for a specific task. Like a chef who always makes pasta the same perfect way. You write the recipe once (as a markdown file), and Claude follows it every time you ask.</p>
+                </div>
+                <div class="metaphor-card">
+                    <div class="metaphor-icon">M</div>
+                    <h4>MCP</h4>
+                    <div class="metaphor-analogy">= Opening the fridge</div>
+                    <p>MCP connects Claude to outside tools &mdash; Jira, Figma, your file system. Like a fridge stocked with ingredients. Claude can grab what it needs without you fetching everything manually.</p>
+                </div>
+                <div class="metaphor-card">
+                    <div class="metaphor-icon">A</div>
+                    <h4>Agents</h4>
+                    <div class="metaphor-analogy">= The event planner</div>
+                    <p>You say "dinner party for 10, $100 budget, some vegetarian, ready by 5." The agent coordinates everything &mdash; uses skills, opens the fridge (MCP), and delivers the full meal.</p>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 32px;">So how do you call the chef?</h3>
+            <p>
+                This is where <strong>slash commands</strong> come in. A slash command is just typing <code>/</code> followed by a name. That's it. It tells Claude: "Hey, use this specific skill right now."
+            </p>
+            <p>
+                For example, if you have a skill called "meeting-notes," you'd type <code>/meeting-notes</code> in your Claude conversation. Claude loads the instructions from that skill and follows them. Think of <code>/</code> as <strong>ringing the bell to summon the chef</strong>.
+            </p>
+            <p>
+                Claude Code also comes with some built-in slash commands you'll use all the time:
+            </p>
+            <div class="cheat-grid" style="margin: 16px 0 24px;">
+                <div class="cheat-item">
+                    <span class="cheat-cmd">/plan</span>
+                    <span class="cheat-desc">Think before acting</span>
+                </div>
+                <div class="cheat-item">
+                    <span class="cheat-cmd">/clear</span>
+                    <span class="cheat-desc">Start fresh</span>
+                </div>
+                <div class="cheat-item">
+                    <span class="cheat-cmd">/help</span>
+                    <span class="cheat-desc">Show all commands</span>
+                </div>
+                <div class="cheat-item">
+                    <span class="cheat-cmd">/your-skill</span>
+                    <span class="cheat-desc">Use a custom skill you installed</span>
+                </div>
+            </div>
+
+            <div class="callout">
+                <p><strong>What's a Markdown file?</strong> A text file with simple formatting &mdash; bold text with <code>**asterisks**</code>, headers with <code># hash marks</code>. Nothing fancy. AI tools love markdown because it's structured but lightweight. CLAUDE.md is a markdown file. So are skills. You'll be writing one in about 5 minutes.</p>
+            </div>
+
+            <p>
+                <strong>You don't need to memorize any of this.</strong> Today we're focused on just one thing: CLAUDE.md &mdash; giving Claude a cheat sheet about you. Skills come later (there's a step-by-step take-home section below to install your first one).
+            </p>
+        </section>
+
+
+        <!-- ════════════════════════════════════════════
+             SECTION 5: THE MAGIC OF CLAUDE.MD
+             ════════════════════════════════════════════ -->
+        <section>
+            <div class="section-num">05 &mdash; The Magic of CLAUDE.md <span class="time-badge">~7 min</span></div>
+            <h2>Your cheat sheet for Claude</h2>
+            <p>
+                Every time you start a conversation, Claude reads a file called <code>CLAUDE.md</code> before it responds. It's like handing a new coworker a one-pager about who you are, what you work on, and how you like things done.
+            </p>
+            <p>
+                Without it, Claude is helpful but generic. With it, Claude knows your name, your role, your projects, and your preferences &mdash; <strong>every single time, automatically.</strong>
+            </p>
+
+            <h3>Two levels</h3>
+            <div class="comparison">
+                <div class="comparison-card">
+                    <h3>Global CLAUDE.md</h3>
+                    <ul class="comparison-list" style="list-style: none;">
+                        <li style="padding-left: 0;"><strong>Location:</strong> <code>~/.claude/CLAUDE.md</code></li>
+                        <li style="padding-left: 0;"><strong>Scope:</strong> Applies to every conversation, everywhere</li>
+                        <li style="padding-left: 0;"><strong>Contains:</strong> Your name, role, communication style, general preferences</li>
+                    </ul>
+                </div>
+                <div class="comparison-card">
+                    <h3>Project CLAUDE.md</h3>
+                    <ul class="comparison-list" style="list-style: none;">
+                        <li style="padding-left: 0;"><strong>Location:</strong> Inside any folder, e.g. <code>my-project/CLAUDE.md</code></li>
+                        <li style="padding-left: 0;"><strong>Scope:</strong> Only when you're working in that folder</li>
+                        <li style="padding-left: 0;"><strong>Contains:</strong> Project-specific context, team info, domain terms</li>
+                    </ul>
+                </div>
+            </div>
+
+            <p><strong>Today we're making a global one.</strong> It'll follow you everywhere.</p>
+
+            <p>Here's a simplified example &mdash; something like what mine looks like:</p>
+
+            <div class="terminal">
+                <div class="terminal-bar">
+                    <div class="terminal-dot red"></div>
+                    <div class="terminal-dot yellow"></div>
+                    <div class="terminal-dot green"></div>
+                    <span class="terminal-title">~/.claude/CLAUDE.md</span>
+                </div>
+                <div class="terminal-body">
+                    <div class="terminal-line"><span class="highlight"># CLAUDE.md</span></div>
+                    <div class="terminal-line">&nbsp;</div>
+                    <div class="terminal-line"><span class="highlight">## Who I Am</span></div>
+                    <div class="terminal-line">- Name: Ivy</div>
+                    <div class="terminal-line">- Role: Product Manager (Retrieval Ops)</div>
+                    <div class="terminal-line">- I use you to: write PRDs, debate product</div>
+                    <div class="terminal-line">&nbsp;&nbsp;decisions, organize work, and understand code.</div>
+                    <div class="terminal-line">&nbsp;</div>
+                    <div class="terminal-line"><span class="highlight">## How to Communicate with Me</span></div>
+                    <div class="terminal-line">- Be direct and practical.</div>
+                    <div class="terminal-line">- Keep it organized with headings + bullets.</div>
+                    <div class="terminal-line">- Default to concise, expand when I'm confused.</div>
+                    <div class="terminal-line">&nbsp;</div>
+                    <div class="terminal-line"><span class="highlight">## My Projects</span></div>
+                    <div class="terminal-line">- Project Switchboard: migrating retrieval</div>
+                    <div class="terminal-line">&nbsp;&nbsp;platform from legacy to new system</div>
+                    <div class="terminal-line">- <span class="dim">...more context here...</span></div>
+                </div>
+            </div>
+
+            <div class="callout">
+                <p><strong>The onboarding analogy:</strong> Imagine a new coworker started today. You'd tell them your name, your role, how you prefer to communicate, and what you're working on. CLAUDE.md is that onboarding doc &mdash; except Claude reads it instantly, every time.</p>
+            </div>
+        </section>
+
+
+        <!-- ════════════════════════════════════════════
+             SECTION 6: CREATE YOUR CLAUDE.MD
+             ════════════════════════════════════════════ -->
+        <section>
+            <div class="section-num">06 &mdash; Create Your CLAUDE.md <span class="time-badge">~15 min</span></div>
+            <h2>The main event</h2>
+            <p>
+                This is what you'll walk away with today: <strong>a personalized CLAUDE.md file</strong> that makes Claude work better for you, every time. And the best part? You're going to have Claude write it for you.
+            </p>
+
+            <div class="main-exercise">
+                <div class="main-exercise-label">Hands-On Exercise</div>
+
+                <label class="check-step">
+                    <input type="checkbox" class="progress-check">
+                    <div class="check-step-content">
+                        <div class="check-step-title">Step 1: Open terminal (if not already open)</div>
+                        <div class="check-step-detail">If you closed it, open Terminal again. Navigate to your Desktop &mdash; this is just so Claude has a place to work.</div>
+                        <div class="code-block" style="margin: 10px 0 0;">
+                            <div class="code-header">
+                                <span class="code-filename">go to desktop</span>
+                                <button class="copy-btn" onclick="copyCommand(this, 'cd ~/Desktop')">Copy</button>
+                            </div>
+                            <div class="code-content"><pre>cd ~/Desktop</pre></div>
+                        </div>
+                    </div>
+                </label>
+
+                <label class="check-step">
+                    <input type="checkbox" class="progress-check">
+                    <div class="check-step-content">
+                        <div class="check-step-title">Step 2: Start Claude</div>
+                        <div class="check-step-detail">Type <code>claude</code> and hit Enter. If you're still in a conversation from before, type <code>/clear</code> first to start fresh.</div>
+                    </div>
+                </label>
+
+                <label class="check-step">
+                    <input type="checkbox" class="progress-check">
+                    <div class="check-step-content">
+                        <div class="check-step-title">Step 3: Give Claude this prompt</div>
+                        <div class="check-step-detail">Copy-paste this into Claude. It'll start interviewing you &mdash; just answer naturally, like you're talking to a coworker.</div>
+                        <div class="code-block" style="margin: 10px 0 0;">
+                            <div class="code-header">
+                                <span class="code-filename">the magic prompt</span>
+                                <button class="copy-btn" onclick="copyCommand(this, `Interview me to create a CLAUDE.md file. Ask me about:\n1. My name and role\n2. How I like to communicate (concise vs detailed, formal vs casual)\n3. What projects I\'m working on\n4. What I use AI for most\n5. Any pet peeves or preferences\n\nAsk me these one at a time, then create a CLAUDE.md file at ~/.claude/CLAUDE.md based on my answers.`)">Copy</button>
+                            </div>
+                            <div class="code-content"><pre>Interview me to create a CLAUDE.md file. Ask me about:
+1. My name and role
+2. How I like to communicate (concise vs detailed, formal vs casual)
+3. What projects I'm working on
+4. What I use AI for most
+5. Any pet peeves or preferences
+
+Ask me these one at a time, then create a CLAUDE.md file
+at ~/.claude/CLAUDE.md based on my answers.</pre></div>
+                        </div>
+                    </div>
+                </label>
+
+                <label class="check-step">
+                    <input type="checkbox" class="progress-check">
+                    <div class="check-step-content">
+                        <div class="check-step-title">Step 4: Answer Claude's questions</div>
+                        <div class="check-step-detail">Claude will ask you questions one at a time. Answer however feels natural. There are no wrong answers &mdash; this is about what works for <em>you</em>. Take a few minutes here.</div>
+                    </div>
+                </label>
+
+                <label class="check-step">
+                    <input type="checkbox" class="progress-check">
+                    <div class="check-step-content">
+                        <div class="check-step-title">Step 5: Review what Claude created</div>
+                        <div class="check-step-detail">When Claude is done, it'll create the file. Ask it to show you what it wrote: just type <strong>"Show me the CLAUDE.md you just created."</strong> Read through it. If anything doesn't sound right, tell Claude to change it.</div>
+                    </div>
+                </label>
+            </div>
+
+            <div class="success-box">
+                <div class="success-label">Success Moment</div>
+                <p>You now have a personalized CLAUDE.md. Every future conversation with Claude starts by reading this file. It knows you.</p>
+            </div>
+        </section>
+
+
+        <!-- ════════════════════════════════════════════
+             SECTION 7: QUICK TRICKS
+             ════════════════════════════════════════════ -->
+        <section>
+            <div class="section-num">07 &mdash; Quick Tricks <span class="time-badge">~5 min</span></div>
+            <h2>Four things to remember</h2>
+            <p>You don't need to memorize commands. But these four will make your life easier:</p>
+
+            <div class="trick-grid">
+                <div class="trick-card">
+                    <div class="trick-cmd">/plan</div>
+                    <p>Tell Claude to think before it acts. Great for bigger tasks where you want to review the approach before Claude starts working. Type it anytime during a conversation.</p>
+                </div>
+                <div class="trick-card">
+                    <div class="trick-cmd">/model</div>
+                    <p>Switch between models. <strong>Sonnet</strong> = fast everyday tasks. <strong>Opus</strong> = complex reasoning. We're on a company plan, so use whatever you need.</p>
+                </div>
+                <div class="trick-card">
+                    <div class="trick-cmd">Escape</div>
+                    <p>If Claude is doing something you didn't expect or is taking too long, press <code>Escape</code> to stop it immediately. No harm done &mdash; you can redirect from there.</p>
+                </div>
+                <div class="trick-card">
+                    <div class="trick-cmd">/help</div>
+                    <p>When in doubt, type <code>/help</code>. Claude will show you all available commands. You don't need to learn them now &mdash; just know this exists.</p>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ════════════════════════════════════════════
+             SECTION 8: WRAP-UP
+             ════════════════════════════════════════════ -->
+        <section>
+            <div class="section-num">08 &mdash; Wrap-Up <span class="time-badge">~5 min</span></div>
+            <h2>Look what you just did</h2>
+            <p>In the last hour, you:</p>
+            <ul class="level-list">
+                <li><strong>Installed Claude Code</strong> on your machine</li>
+                <li><strong>Had your first conversation</strong> in the terminal</li>
+                <li><strong>Created a personalized CLAUDE.md</strong> that Claude reads every time</li>
+                <li>Learned the kitchen metaphors (Skills, MCP, Agents) and how <strong>slash commands</strong> summon skills</li>
+                <li>Picked up shortcuts like <code>/plan</code>, <code>/clear</code>, and <code>Escape</code></li>
+            </ul>
+
+            <p>That's genuinely more than most people figure out on their own. The hardest part is behind you.</p>
+
+            <h3>Try this week</h3>
+            <p>Low-stakes, practical things to build the habit:</p>
+
+            <div class="homework-grid">
+                <div class="homework-card">
+                    <div class="hw-number">1</div>
+                    <p><strong>Draft an email</strong> you've been putting off. Give Claude the context and let it write a first draft.</p>
+                </div>
+                <div class="homework-card">
+                    <div class="hw-number">2</div>
+                    <p><strong>Summarize a long doc.</strong> Drop a wall of text into Claude and ask for a 3-bullet summary.</p>
+                </div>
+                <div class="homework-card">
+                    <div class="hw-number">3</div>
+                    <p><strong>Brainstorm with Claude.</strong> Pick something you're working on and just talk through it. Like rubber-ducking, but the duck talks back.</p>
+                </div>
+            </div>
+
+            <div class="card" style="text-align: center;">
+                <h3 style="margin-bottom: 8px;">Need help? Have questions?</h3>
+                <p style="margin: 0;">Ping Ivy on Slack, post in the #claude-code-collab-product channel, or just ask Claude itself &mdash; it's surprisingly good at explaining how to use itself.</p>
+            </div>
+        </section>
+
+
+        <!-- ════════════════════════════════════════════
+             TAKE-HOME SECTION
+             ════════════════════════════════════════════ -->
+        <hr class="take-home-divider">
+        <div class="take-home-label">Take-Home Reference</div>
+
+        <!-- Take-Home 1: Install the Skills Pack -->
+        <section>
+            <h2>Install the Product Skills Pack</h2>
+            <p>
+                Remember the specialized chef metaphor? The Cloud Platform team built a pack of ready-made skills for product work. These are real skills that Datavant PMs already use &mdash; and you can install them in about 2 minutes.
+            </p>
+
+            <h3>What you'll get</h3>
+            <p>Once installed, you'll have these slash commands available:</p>
+
+            <div class="card" style="padding: 20px 24px;">
+                <div style="display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 14px;">
+                    <code style="font-size: 13px;">/product-brief</code>
+                    <span style="color: var(--color-text-secondary);">Create or review a product brief using a structured template</span>
+                    <code style="font-size: 13px;">/sprint-summary</code>
+                    <span style="color: var(--color-text-secondary);">Generate a sprint summary report from Jira &mdash; organized by initiative</span>
+                    <code style="font-size: 13px;">/blocker-report</code>
+                    <span style="color: var(--color-text-secondary);">Analyze and categorize blockers across your Jira project</span>
+                    <code style="font-size: 13px;">/epic-health</code>
+                    <span style="color: var(--color-text-secondary);">Get a Green/Yellow/Red health check on your epics</span>
+                    <code style="font-size: 13px;">/sprint-report-velocity-ccp</code>
+                    <span style="color: var(--color-text-secondary);">Sprint velocity metrics &mdash; completion rates, carry-over, trends</span>
+                    <code style="font-size: 13px;">/markdown-to-confluence</code>
+                    <span style="color: var(--color-text-secondary);">Convert any markdown file to Confluence format for publishing</span>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 28px;">How to install (4 steps)</h3>
+
+            <label class="check-step">
+                <input type="checkbox" class="progress-check">
+                <div class="check-step-content">
+                    <div class="check-step-title">Step 1: Download the skills pack</div>
+                    <div class="check-step-detail"><a href="https://datavant.slack.com/archives/C0AEBQH82L8/p1770751437153189?thread_ts=1770400199.889579&cid=C0AEBQH82L8" target="_blank" style="color: var(--color-accent); font-weight: 600; text-decoration: underline;">Download platformpms-main.zip from this Slack message</a> (shared by Jessica Largent in #claude-code-collab-product).</div>
+                </div>
+            </label>
+
+            <label class="check-step">
+                <input type="checkbox" class="progress-check">
+                <div class="check-step-content">
+                    <div class="check-step-title">Step 2: Unzip it</div>
+                    <div class="check-step-detail">Double-click the zip file in your Downloads folder. You'll get a folder called <code>platformpms-main</code>.</div>
+                </div>
+            </label>
+
+            <label class="check-step">
+                <input type="checkbox" class="progress-check">
+                <div class="check-step-content">
+                    <div class="check-step-title">Step 3: Drag it into Claude and ask it to install</div>
+                    <div class="check-step-detail">Open Claude Code in your terminal. Drag the <strong>skills</strong> folder from Finder into the terminal window (this pastes the path), then tell Claude:</div>
+                    <div class="code-block" style="margin: 10px 0 0;">
+                        <div class="code-header">
+                            <span class="code-filename">tell claude to install</span>
+                            <button class="copy-btn" onclick="copyCommand(this, 'Install the skills from this folder to my ~/.claude/skills/ directory')">Copy</button>
+                        </div>
+                        <div class="code-content"><pre>Install the skills from this folder to my ~/.claude/skills/ directory</pre></div>
+                    </div>
+                    <div class="check-step-detail" style="margin-top: 6px;">Claude will copy the skill files to the right place for you.</div>
+                </div>
+            </label>
+
+            <label class="check-step">
+                <input type="checkbox" class="progress-check">
+                <div class="check-step-content">
+                    <div class="check-step-title">Step 4: Restart Claude Code</div>
+                    <div class="check-step-detail">Type <code>/exit</code> to quit, then type <code>claude</code> to start a fresh session. Your new skills are now loaded.</div>
+                </div>
+            </label>
+
+            <h3 style="margin-top: 32px;">Try it: Use <code>/product-brief</code></h3>
+            <p>Now that you have skills installed, let's use one. Type <code>/product-brief</code> and try brainstorming a brief for something you're working on. It'll walk you through the structure step by step.</p>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span class="code-filename">your first skill in action</span>
+                </div>
+                <div class="code-content"><pre><span style="color:#46C4C3;">you:</span>  /product-brief
+
+<span style="color:#c792ea;">claude:</span> I'll help you create a product brief. Let's start
+        with the basics. What problem are you trying to
+        solve? Who is the primary user?
+
+<span style="color:#46C4C3;">you:</span>  We need a way for ops managers to see which
+       retrieval targets are stuck and why...
+
+<span style="color:#c792ea;">claude:</span> Great &mdash; here's a structured brief based on what
+        you've told me:
+        <span style="color:#636d83;">[generates full product brief]</span></pre></div>
+            </div>
+
+            <div class="callout">
+                <p><strong>This is the magic of skills.</strong> You didn't have to explain the format, the sections, or the template. The skill already knows. You just brought the problem &mdash; Claude brought the structure.</p>
+            </div>
+        </section>
+
+
+        <!-- Take-Home 2: Level Up Your CLAUDE.md -->
+        <section>
+            <h2>Level Up Your CLAUDE.md</h2>
+            <p>The CLAUDE.md you made today is a great start. Here's how to make it even better over time:</p>
+
+            <ul class="level-list">
+                <li><strong>Add project-level CLAUDE.md files.</strong> Create a <code>CLAUDE.md</code> inside any folder you work in. Give it context about that specific project &mdash; team members, goals, key terms, file structure. Claude reads it automatically when you work in that folder.</li>
+                <li><strong>Add tone and format preferences.</strong> Tell Claude how you like things written: "Always use bullet points." "Keep paragraphs under 3 sentences." "No corporate fluff." The more specific, the better.</li>
+                <li><strong>Add a glossary.</strong> If your team uses acronyms or domain-specific terms (RA, ROI, TAT, NEM...), put a glossary in your CLAUDE.md. Claude will use them correctly instead of guessing.</li>
+                <li><strong>Add output templates.</strong> If you always want meeting notes in a specific format, or PRDs with certain sections, describe the template. Claude will follow it every time.</li>
+                <li><strong>Iterate.</strong> Your CLAUDE.md isn't set in stone. When Claude does something you don't like, add a note: "Don't do X, do Y instead." It'll stick.</li>
+            </ul>
+        </section>
+
+
+        <!-- Take-Home 3: Cheat Sheet -->
+        <section>
+            <h2>Handy Commands Cheat Sheet</h2>
+            <p>Quick reference for the commands you'll use most:</p>
+
+            <div class="cheat-grid">
+                <div class="cheat-item">
+                    <span class="cheat-cmd">/plan</span>
+                    <span class="cheat-desc">Think before acting</span>
+                </div>
+                <div class="cheat-item">
+                    <span class="cheat-cmd">/help</span>
+                    <span class="cheat-desc">Show all commands</span>
+                </div>
+                <div class="cheat-item">
+                    <span class="cheat-cmd">/clear</span>
+                    <span class="cheat-desc">Start a new conversation</span>
+                </div>
+                <div class="cheat-item">
+                    <span class="cheat-cmd">Escape</span>
+                    <span class="cheat-desc">Stop current action</span>
+                </div>
+                <div class="cheat-item">
+                    <span class="cheat-cmd">claude --resume</span>
+                    <span class="cheat-desc">Continue last session</span>
+                </div>
+                <div class="cheat-item">
+                    <span class="cheat-cmd">/model</span>
+                    <span class="cheat-desc">Switch models (Sonnet/Opus)</span>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 28px;">Model Quick Guide</h3>
+            <p style="margin-bottom: 16px;">Type <code>/model</code> to switch between models anytime. Here's when to use each:</p>
+            <div class="cheat-grid">
+                <div class="cheat-item" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+                    <span class="cheat-cmd">Sonnet</span>
+                    <span class="cheat-desc">Fast. Great for drafting, editing, summarizing, quick questions.</span>
+                </div>
+                <div class="cheat-item" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+                    <span class="cheat-cmd">Opus</span>
+                    <span class="cheat-desc">Thorough. Best for complex reasoning, multi-step analysis, big tasks.</span>
+                </div>
+            </div>
+            <p style="font-size: 14px; color: var(--color-text-muted);">We're on a company plan &mdash; use whichever you need. No cost difference to you.</p>
+        </section>
+
+
+        <!-- Take-Home 4: Resources -->
+        <section>
+            <h2>Resources & Links</h2>
+            <div class="card">
+                <ul class="level-list">
+                    <li><strong>Internal:</strong> #claude-code-collab-product Slack channel &mdash; ask questions, share tips, get help</li>
+                    <li><strong>Point of contact:</strong> Ivy Deng (Retrieval Ops PM) &mdash; happy to help you get unstuck</li>
+                    <li><strong>Claude Code docs:</strong> Type <code>/help</code> inside Claude Code for built-in guidance</li>
+                </ul>
+            </div>
+        </section>
+
+
+        <!-- ── Closing ─────────────────────────────── -->
+        <div class="closing">
+            <p>Now go try something.</p>
+            <p class="sub">The best way to learn Claude Code is to use it for something you actually need.</p>
+        </div>
+
+    </article>
+
+
+    <!-- ════════════════════════════════════════════════
+         JAVASCRIPT
+         ════════════════════════════════════════════════ -->
+    <script>
+        // ── Scroll-in Animation ─────────────────────
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            },
+            { threshold: 0.1 }
+        );
+
+        document.querySelectorAll('section:not(.hero)').forEach((section) => {
+            observer.observe(section);
+        });
+
+        // ── Copy Button ─────────────────────────────
+        function copyCommand(btn, text) {
+            // Prevent the parent checkbox from toggling
+            event.preventDefault();
+            event.stopPropagation();
+
+            navigator.clipboard.writeText(text).then(() => {
+                const original = btn.textContent;
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = original;
+                    btn.classList.remove('copied');
+                }, 2000);
+            }).catch(() => {
+                // Fallback for older browsers
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+
+                const original = btn.textContent;
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = original;
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // ── Role Tab Switching ──────────────────────
+        function switchRole(role) {
+            // Update active tab
+            document.querySelectorAll('.role-tab').forEach((tab) => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update visible content
+            document.querySelectorAll('.role-content').forEach((content) => {
+                content.classList.remove('active');
+            });
+            document.getElementById('role-' + role).classList.add('active');
+        }
+
+        // ── Progress Bar ────────────────────────────
+        function updateProgress() {
+            const checks = document.querySelectorAll('.progress-check');
+            const total = checks.length;
+            const checked = document.querySelectorAll('.progress-check:checked').length;
+            const pct = total > 0 ? (checked / total) * 100 : 0;
+            document.getElementById('progressFill').style.width = pct + '%';
+        }
+
+        document.querySelectorAll('.progress-check').forEach((cb) => {
+            cb.addEventListener('change', updateProgress);
+        });
+
+        // ── Prevent code-block clicks from toggling checkbox ─
+        document.querySelectorAll('.check-step .code-block').forEach((block) => {
+            block.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+            });
+        });
+
+        // ── Security Gate ───────────────────────────
+        (function() {
+            const overlay = document.getElementById('gateOverlay');
+            const input = document.getElementById('gateInput');
+
+            if (sessionStorage.getItem('gate-passed') === 'true') {
+                overlay.classList.add('hidden');
+                document.body.classList.remove('gated');
+                return;
+            }
+
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    if (input.value.trim().toLowerCase() === 'bufo') {
+                        sessionStorage.setItem('gate-passed', 'true');
+                        overlay.classList.add('hidden');
+                        document.body.classList.remove('gated');
+                    } else {
+                        input.classList.add('wrong');
+                        setTimeout(() => input.classList.remove('wrong'), 500);
+                        input.value = '';
+                    }
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
